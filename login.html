@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LABORA AI - تسجيل الدخول</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f4f7fc);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        /* Card Container - متناسق تماماً مع صفحة التسجيل */
+        .login-card {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Breadcrumb - أقصى الشمال */
+        .card-breadcrumb {
+            padding: 20px 24px 0 24px;
+            background: white;
+            text-align: left;
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 4px;
+        }
+
+        .breadcrumb a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb span {
+            color: #94a3b8;
+        }
+
+        /* Header */
+        .card-header {
+            background: linear-gradient(135deg, white);
+            padding: 28px 24px;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #020202;
+        }
+
+        .card-header p {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        /* Form Body */
+        .form-body {
+            padding: 24px 24px 32px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: 0.2s;
+            background: #fefefe;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #0754e2 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: scale(0.98);
+            opacity: 0.95;
+        }
+
+        /* Register Link */
+        .register-link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .register-link a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 500px) {
+            .card-header h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="card-breadcrumb">
+        <div class="breadcrumb">
+            <a href="#" id="homeBreadcrumb">الرئيسية</a>
+            <span>></span>
+        </div>
+    </div>
+
+    <div class="card-header">
+        <h2>تسجيل الدخول</h2>
+        <p>مرحباً بك مجدداً في LABORA AI</p>
+    </div>
+
+    <div class="form-body">
+        <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="email" placeholder="example@mail.com" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label>كلمة المرور</label>
+            <input type="password" id="password" placeholder="**********" autocomplete="off">
+        </div>
+
+        <button class="btn-submit" id="submitBtn">تسجيل الدخول</button>
+
+        <div class="register-link">
+            ليس لديك حساب بالفعل؟ <a id="registerLink">إنشاء حساب جديد (Get Started)</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const roleRedirects = {
+        patient: "patient.html",
+        clinic: "doctor.html",
+        lab: "admin.html"
+    };
+
+    function validateAndLogin() {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        if (!email || !password) {
+            alert('يرجى إدخال البريد الإلكتروني وكلمة المرور');
+            return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('labora_users') || '[]');
+        const user = users.find(u => u.email === email && u.password === password);
+
+        if (user) {
+            localStorage.setItem('labora_current_user', JSON.stringify(user));
+
+            let roleName = user.role === 'patient' ? 'مريض' : (user.role === 'clinic' ? 'عيادة' : 'صاحب معمل');
+            alert(`مرحباً بعودتك يا ${user.fullName}! تم تسجيل الدخول بنجاح كـ (${roleName}).`);
+
+            window.location.href = roleRedirects[user.role];
+        } else {
+            alert('عذراً، البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب غير موجود.');
+        }
+    }
+
+    function goToRegister() {
+        window.location.href = 'register.html';
+    }
+
+    function goToHome() {
+        if (confirm('الذهاب إلى الصفحة الرئيسية؟')) {
+            window.location.href = 'index.html';
+        }
+    }
+
+    function bindEvents() {
+        document.getElementById('submitBtn').addEventListener('click', validateAndLogin);
+        document.getElementById('registerLink').addEventListener('click', goToRegister);
+        document.getElementById('homeBreadcrumb').addEventListener('click', (e) => {
+            e.preventDefault();
+            goToHome();
+        });
+    }
+
+    bindEvents();
+</script>
+</body>
+</html>

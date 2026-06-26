@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LABORA AI - إنشاء حساب جديد</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg,  #f4f7fc);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        /* Card Container */
+        .register-card {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Breadcrumb inside card - أقصى الشمال */
+        .card-breadcrumb {
+            padding: 20px 24px 0 24px;
+            background: white;
+            text-align: left; 
+        }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start; 
+            gap: 4px;
+        }
+
+        .breadcrumb a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb span {
+            color: #94a3b8;
+        }
+
+        /* Header */
+        .card-header {
+            background: linear-gradient(135deg, white);
+            padding: 28px 24px;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #020202;
+        }
+
+        .card-header p {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        /* Form Body */
+        .form-body {
+            padding: 24px 24px 32px;
+        }
+
+        /* Role Selection Cards */
+        .role-section {
+            margin-bottom: 24px;
+        }
+
+        .role-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .role-options {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .role-card {
+            flex: 1;
+            min-width: 100px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .role-card.selected {
+            border-color: #2a5298;
+            background: #eef2ff;
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.15);
+        }
+
+        .role-card:hover {
+            transform: translateY(-2px);
+            border-color: #2a5298;
+        }
+
+        .role-icon {
+            font-size: 36px;
+            margin-bottom: 6px;
+        }
+
+        .role-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* Dynamic Form Fields */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: 0.2s;
+            background: #fefefe;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Extra Fields Styling */
+        .extra-fields {
+            background: #f1f5f9;
+            border-radius: 18px;
+            padding: 14px;
+            margin: 12px 0 6px;
+        }
+
+        .extra-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 10px;
+            padding-right: 8px;
+            border-right: 3px solid #2a5298;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #0754e2 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: scale(0.98);
+            opacity: 0.95;
+        }
+
+        /* Login Link */
+        .login-link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .login-link a {
+            color: #2a5298;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (max-width: 500px) {
+            .role-card {
+                min-width: 80px;
+            }
+            .role-icon {
+                font-size: 28px;
+            }
+            .role-name {
+                font-size: 11px;
+            }
+            .card-header h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-card">
+    <div class="card-breadcrumb">
+        <div class="breadcrumb">
+            <a href="#" id="homeBreadcrumb">الرئيسية</a>
+            <span>></span>
+        </div>
+    </div>
+
+    <div class="card-header">
+        <h2>إنشاء حساب جديد</h2>
+        <p>ابدئي رحلتك مع LABORA AI اليوم</p>
+    </div>
+
+    <div class="form-body">
+        <div class="role-section">
+            <div class="role-title">اختر نوع الحساب</div>
+            <div class="role-options" id="roleOptions">
+                <div class="role-card" data-role="patient">
+                    <div class="role-icon"></div>
+                    <div class="role-name">مريض</div>
+                </div>
+                <div class="role-card" data-role="clinic">
+                    <div class="role-icon"></div>
+                    <div class="role-name">عيادة / مركز طبي</div>
+                </div>
+                <div class="role-card" data-role="lab">
+                    <div class="role-icon"></div>
+                    <div class="role-name">صاحب معمل</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dynamicFieldsContainer"></div>
+
+        <button class="btn-submit" id="submitBtn">ابدأ الآن مجانا</button>
+        <div class="login-link">
+            لديك حساب بالفعل؟ <a id="loginLink">سجل دخولك</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentRole = null;
+
+    const roleConfig = {
+        patient: {
+            nameLabel: "الاسم الكامل للمريض",
+            namePlaceholder: "مثال: أحمد محمد",
+            extraFields: [
+                { label: "تاريخ الميلاد (اختياري)", placeholder: "يوم-شهر-سنة", key: "birthdate", optional: true },
+                { label: "العنوان (اختياري)", placeholder: "المدينة", key: "address", optional: true }
+            ],
+            redirectUrl: "patient.html"
+        },
+        clinic: {
+            nameLabel: "اسم العيادة / المركز الطبي",
+            namePlaceholder: "مثال: عيادة النور",
+            extraFields: [
+                { label: "التخصص الطبي", placeholder: "مثال: أطفال / قلب / أسنان", key: "specialty" },
+                { label: "رقم الترخيص الطبي", placeholder: "رقم مزاولة المهنة", key: "license" },
+                { label: "عنوان العيادة", placeholder: "المدينة - الحي", key: "address" }
+            ],
+            redirectUrl: "doctor.html"
+        },
+        lab: {
+            nameLabel: "اسم المعمل / المركز",
+            namePlaceholder: "مثال: مختبر لايروا",
+            extraFields: [
+                { label: "رقم الترخيص / السجل التجاري", placeholder: "رقم الترخيص", key: "license" },
+                { label: "العنوان التفصيلي للمعمل", placeholder: "المدينة - الشارع", key: "address" },
+                { label: "نوع المعمل (اختياري)", placeholder: "مثال: معمل طبي / أشعة", key: "type", optional: true }
+            ],
+            redirectUrl: "admin.html"
+        }
+    };
+
+    function renderDynamicFields(role) {
+        const container = document.getElementById('dynamicFieldsContainer');
+        if (!role) {
+            container.innerHTML = '';
+            return;
+        }
+
+        const config = roleConfig[role];
+        if (!config) return;
+
+        let html = `
+            <div class="dynamic-fields">
+                <div class="form-group">
+                    <label>${config.nameLabel}</label>
+                    <input type="text" id="fullName" placeholder="${config.namePlaceholder}" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="email" placeholder="example@mail.com" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف للتواصل</label>
+                    <input type="tel" id="phone" placeholder="01xxxxxxxxx" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" placeholder="**********" autocomplete="off">
+                </div>
+        `;
+
+        if (config.extraFields && config.extraFields.length > 0) {
+            html += `<div class="extra-fields"><div class="extra-title"> بيانات إضافية</div>`;
+            config.extraFields.forEach(field => {
+                const optionalText = field.optional ? ' <span style="font-size:10px;">(اختياري)</span>' : '';
+                html += `
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>${field.label}${optionalText}</label>
+                        <input type="text" id="extra_${field.key}" placeholder="${field.placeholder}">
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function initRoleSelection() {
+        const roleCards = document.querySelectorAll('.role-card');
+        roleCards.forEach(card => {
+            card.addEventListener('click', () => {
+                roleCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                const role = card.getAttribute('data-role');
+                currentRole = role;
+                renderDynamicFields(currentRole);
+            });
+        });
+    }
+
+    function validateForm() {
+        if (!currentRole) {
+            alert('الرجاء اختيار نوع الحساب أولاً');
+            return false;
+        }
+
+        const fullName = document.getElementById('fullName')?.value.trim();
+        const email = document.getElementById('email')?.value.trim();
+        const phone = document.getElementById('phone')?.value.trim();
+        const password = document.getElementById('password')?.value.trim();
+
+        if (!fullName || !email || !phone || !password) {
+            alert('يرجى تعبئة جميع الحقول الأساسية');
+            return false;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            alert('الرجاء إدخال بريد إلكتروني صحيح');
+            return false;
+        }
+
+        if (phone.length < 9) {
+            alert('الرجاء إدخال رقم هاتف صحيح');
+            return false;
+        }
+
+        const config = roleConfig[currentRole];
+        if (config && config.extraFields) {
+            for (let field of config.extraFields) {
+                if (!field.optional) {
+                    const value = document.getElementById(`extra_${field.key}`)?.value.trim();
+                    if (!value) {
+                        alert(`الرجاء إدخال ${field.label}`);
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    function collectUserData() {
+        const fullName = document.getElementById('fullName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        let userData = {
+            role: currentRole,
+            fullName: fullName,
+            email: email,
+            phone: phone,
+            password: password,
+            registeredAt: new Date().toISOString()
+        };
+
+        const config = roleConfig[currentRole];
+        if (config && config.extraFields) {
+            userData.extraData = {};
+            config.extraFields.forEach(field => {
+                const value = document.getElementById(`extra_${field.key}`)?.value.trim() || '';
+                userData.extraData[field.key] = value;
+            });
+        }
+        return userData;
+    }
+
+    function saveAndRedirect() {
+        if (!validateForm()) return;
+
+        const userData = collectUserData();
+        let users = JSON.parse(localStorage.getItem('labora_users') || '[]');
+        const existingIndex = users.findIndex(u => u.email === userData.email);
+        if (existingIndex !== -1) {
+            alert('هذا البريد الإلكتروني مسجل بالفعل. الرجاء تسجيل الدخول');
+            return;
+        }
+        
+        users.push(userData);
+        localStorage.setItem('labora_users', JSON.stringify(users));
+        localStorage.setItem('labora_current_user', JSON.stringify(userData));
+        
+        const redirectUrl = roleConfig[currentRole].redirectUrl;
+        let roleName = currentRole === 'patient' ? 'مريض' : (currentRole === 'clinic' ? 'عيادة' : 'صاحب معمل');
+        alert(`مرحباً ${userData.fullName}! تم إنشاء حساب ${roleName} بنجاح ✅ سيتم توجيهك إلى النظام الخاص بك.`);
+        
+        window.location.href = redirectUrl;
+    }
+
+    function goToHome() {
+        if (confirm('الذهاب إلى الصفحة الرئيسية؟')) {
+            window.location.href = 'index.html';
+        }
+    }
+
+    function bindEvents() {
+        document.getElementById('submitBtn').addEventListener('click', saveAndRedirect);
+        
+        // تعديل التوجيه هنا ليصلح المشكلة وينقلك لصفحة اللوجن المنفصلة
+        document.getElementById('loginLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = 'login.html';
+        });
+
+        document.getElementById('homeBreadcrumb').addEventListener('click', (e) => {
+            e.preventDefault();
+            goToHome();
+        });
+    }
+
+    function init() {
+        initRoleSelection();
+        bindEvents();
+        renderDynamicFields(null);
+    }
+
+    init();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaboraAI | Smart Medical Analysis</title>
+    <link rel="stylesheet" href="css/stely1.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="top-bar">
+        <p>للحجز والاستفسار اتصل بنا على: 19000 | <span>خصم 10% على أول تحليل أونلاين</span></p>
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">Labora<span>AI</span></div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="#">Services</a></li>
+                <li><a href="admin.html">Dashboard</a></li>
+                
+            </ul>
+          <div id="authContainer">
+    <div id="guestLinks">
+        <a href="login.html" class="btn-login" style="margin-left: 15px; text-decoration: none; color: #ffffff; font-weight: 600;">Login </a>
+        <a href="register.html" class="btn-get-started" style="background: #0754e2; color: white; padding: 10px 20px; border-radius: 20px; text-decoration: none; font-weight: 600;">Get Started</a>
+    </div>
+
+   <div id="userProfile" style="display: none;">
+    <a href="profile.html" style="text-decoration: none;">
+        <div id="avatarCircle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="8" r="4" fill="#ffffff"/>
+                <path d="M20 19C20 16.2386 15.5228 14 12 14C8.47715 14 4 16.2386 4 19" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </a>
+</div>
+</div>
+
+        <div id="profileDropdown" style="display: none; position: absolute; left: 0; top: 55px; width: 250px; background: white; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); padding: 16px; border: 1.5px solid #e2e8f0; z-index: 999;">
+            <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px; text-align: right;">
+                <h4 id="popName" style="color: #1e293b; margin-bottom: 4px; font-size: 15px;">الاسم</h4>
+                <p id="popRole" style="color: #0754e2; font-size: 12px; font-weight: bold; margin-bottom: 4px;">نوع الحساب</p>
+                <p id="popEmail" style="color: #64748b; font-size: 12px; word-break: break-all;">الايميل</p>
+            </div>
+            
+            <button id="dashboardBtn" style="width: 100%; background: #f1f5f9; color: #1e293b; border: none; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; margin-bottom: 8px; text-align: right;">لوحة التحكم الخاصة بي 📊</button>
+            <button onclick="handleLogout()" style="width: 100%; background: #fee2e2; color: #ef4444; border: none; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; text-align: right;">تسجيل الخروج 🚪</button>
+        </div>
+    </div>
+</div>
+        </nav>
+    </header>
+
+    <main class="hero-section">
+        <div class="overlay"></div>
+        <div class="hero-content">
+            <h1>التحليل الطبي </h1>
+            <span class="blue-text">في متناول يديك</span>
+            <p class="hero-description">جرّب مستقبل الرعاية الصحية. احجز فحوصات منزلية، وتابع صحتك، واحصل على تفسيرات مدعومة بالذكاء الاصطناعي لنتائجك. </p>
+           <div class="cta-buttons">
+            <a href="booking.html" class="book-btn" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">احجز اختباراً</a>
+            
+            <a href="results.html" class="results-btn" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">عرض النتائج</a>
+        </div>
+    </div>
+    </main>
+
+    <section class="services-section">
+        <div class="services-container">
+            
+            <div class="service-card" onclick="window.location.href='patient.html'" style="cursor: pointer;">
+    <div class="service-icon">
+        <img src="https://cdn-icons-png.flaticon.com/512/8339/8339937.png" alt="Patient App">
+    </div>
+    <h3>المريض</h3>
+    <p>حساب المريض الشخصي، الاطلاع على النتائج السابقة، التفسيرات المبسطة، وتنزيل التقارير</p>
+</div>
+
+            <div class="service-card" onclick="window.location.href='doctor.html'" style="cursor: pointer;">
+    <div class="service-icon">
+        <img src="https://cdn-icons-png.flaticon.com/512/9210/9210108.png" alt="Doctor Portal">
+    </div>
+    <h3>الطبيب</h3>
+    <p>طلب تحاليل، استلام التنبيهات الحرجة، وعرض التقارير الطبية المدعومة بالذكاء الاصطناعي</p>
+</div>
+            <div class="service-card" onclick="window.location.href='admin.html'" style="cursor: pointer;">
+                <div class="service-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1055/1055644.png" alt="Admin Dashboard">
+                </div>
+                <h3> ادارةالمعمل</h3>
+                <p>إدارة المرضى، التحاليل، ومتابعة أداء المعمل والإحصائيات الشاملة</p>
+            </div>
+
+        </div>
+    </section>
+
+   
+
+ <script>
+    function checkUserStatus() {
+        const currentUser = JSON.parse(localStorage.getItem('labora_current_user'));
+        const guestLinks = document.getElementById('guestLinks');
+        const userProfile = document.getElementById('userProfile');
+        const navDashboard = document.getElementById('navDashboard');
+
+        if (currentUser) {
+            // إخفاء أزرار الدخول وإظهار الدائرة مع لوجو الإنسان الشيك
+            guestLinks.style.display = 'none';
+            userProfile.style.display = 'block';
+
+            // ربط كلمة Dashboard في الناف بار بصفحة السيستم الخاصة بالدور تلقائياً
+            let targetPage = "patient.html";
+            if (currentUser.role === 'clinic') targetPage = "doctor.html";
+            if (currentUser.role === 'lab') targetPage = "admin.html";
+            
+            navDashboard.href = targetPage;
+        } else {
+            // إذا لم يسجل دخوله تظهر الأزرار الافتراضية
+            guestLinks.style.display = 'block';
+            userProfile.style.display = 'none';
+            navDashboard.href = "login.html";
+        }
+    }
+
+    // تشغيل الفحص فوراً
+    checkUserStatus();
+</script>
+</body>
+</html>

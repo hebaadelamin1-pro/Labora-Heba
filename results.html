@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labora | نتائج تحاليلك</title>
+    <link rel="stylesheet" href="results.html">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-light: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            padding: 40px 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header-section h1 {
+            color: #1e293b;
+            font-size: 28px;
+        }
+
+        /* شريط البحث والفلترة */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            
+        }
+
+        .filter-bar input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            outline: none;
+            font-weight: bold; 
+        }
+
+        /* كروت النتائج */
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border-right: 8px solid #cbd5e1; 
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .result-card:hover {
+            transform: scale(1.02);
+        }
+
+        /* ألوان الحالة بناءً على النتيجة */
+        .status-normal { border-right-color: var(--success); }
+        .status-critical { border-right-color: var(--danger); }
+        .status-pending { border-right-color: var(--warning); }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .test-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .test-date {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-success { background: #dcfce7; color: var(--success); }
+        .badge-danger { background: #fee2e2; color: var(--danger); }
+        .badge-warning { background: #fef3c7; color: var(--warning); }
+
+        /* تفسير الذكاء الاصطناعي */
+        .ai-section {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .ai-text {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .card-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-download {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-consult {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .btn-back-home {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h1>سجل نتائج التحاليل</h1>
+       <p>مرحباً بكِ يا <span id="patientNameHolder">المريض</span>، يمكنك عرض وتحميل نتائجك هنا</p>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const name = urlParams.get('name') || "هبه"; // "هبه" كقيمة افتراضية
+    document.getElementById('patientNameHolder').innerText = name;
+</script> 
+        
+    </div>
+
+    <div class="filter-bar">
+        <input type="text" placeholder="البحث عن تحليل معين...">
+    </div>
+
+    <div class="result-card status-normal">
+        <div class="card-header">
+            <div>
+                <h2 class="test-name">صورة دم كاملة (CBC)</h2>
+                <span class="test-date">تم الفحص في: 18 أبريل 2026</span>
+            </div>
+            <span class="badge badge-success">جاهز</span>
+        </div>
+        
+        <div class="ai-section">
+            <div class="ai-title"><i class="fas fa-robot"></i> تحليل Labora AI</div>
+            <div class="ai-text">
+                نتائجك ممتازة! جميع المؤشرات (الهيموجلوبين، كريات الدم) تقع ضمن النطاق الطبيعي. لا يوجد داعٍ للقلق، استمر في نظامك الغذائي الحالي.
+            </div>
+        </div>
+
+        <div class="card-actions">
+            <a href="#" class="btn-download"><i class="fas fa-file-pdf"></i> تحميل PDF</a>
+        </div>
+    </div>
+
+    <div class="result-card status-critical">
+        <div class="card-header">
+            <div>
+                <h2 class="test-name">تحليل سكر تراكمي (HbA1c)</h2>
+                <span class="test-date">تم الفحص في: 15 أبريل 2026</span>
+            </div>
+            <span class="badge badge-danger">تنبيه صحي</span>
+        </div>
+        
+        <div class="ai-section">
+            <div class="ai-title"><i class="fas fa-robot"></i> تحليل Labora AI</div>
+            <div class="ai-text">
+                <b>ملاحظة هامة:</b> النتيجة تشير إلى ارتفاع ملحوظ في مستويات السكر. ننصح بتقليل السكريات فوراً وحجز استشارة مع طبيب مختص.
+            </div>
+        </div>
+
+        <div class="card-actions">
+            <a href="#" class="btn-download"><i class="fas fa-file-pdf"></i> تحميل PDF</a>
+            <a href="#" class="btn-consult">طلب استشارة طبيب <i class="fas fa-user-md"></i></a>
+        </div>
+    </div>
+
+    <div class="result-card status-pending">
+        <div class="card-header">
+            <div>
+                <h2 class="test-name">تحليل وظائف كبد (ALT)</h2>
+                <span class="test-date">تاريخ الطلب: اليوم</span>
+            </div>
+            <span class="badge badge-warning">قيد العمل</span>
+        </div>
+        <p style="color: #64748b; font-size: 13px;">العينة قيد الفحص الآن في المختبر، سيتم إرسال إشعار فور صدور النتيجة.</p>
+    </div>
+
+    <a href="index.html" class="btn-back-home"><i class="fas fa-arrow-right"></i> العودة للصفحة الرئيسية</a>
+</div>
+
+
+</body>
+</html>

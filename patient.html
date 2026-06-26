@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labora | بوابة المريض</title>
+    <link rel="stylesheet" href="css/stely1.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<!-- <button onclick="logout()">تسجيل الخروج</button> -->
+<!-- 
+<script src="auth-guard.js"></script>
+<script>
+    // بنقول للسيستم: "ماتسمحش لحد يدخل هنا غير لو الـ role بتاعه patient"
+    checkAccess('patient');
+</script> -->
+<body class="pa-body">
+
+    <div class="pa-portal">
+        <aside class="pa-sidebar">
+           <div class="logo-header-wrapper">
+    <!-- السهم على اليسار -->
+    <a href="index.html" class="menu-link logout-link" title="تسجيل خروج"></a>
+
+    <!-- اللوجو (الكلمتين تحت بعض) على اليمين -->
+    <div class="pa-logo-stack">
+        <span class="main-logo">Labora</span>
+        <span class="sub-logo">Patient</span>
+    </div>
+</div>
+            <nav>
+                <a href="#profile" class="active"><i class="fas fa-user-circle"></i> الملف الشخصي</a>
+                <a href="#tests"><i class="fas fa-vials"></i> تحاليلي</a>
+                <a href="#appointments"><i class="fas fa-calendar-check"></i> الحجوزات</a>
+                <a href="#ai-health"><i class="fas fa-robot"></i> تحليل AI والنمو</a>
+                <a href="#nearby"><i class="fas fa-map-marker-alt"></i> معامل قريبة</a>
+                <a href="#payments"><i class="fas fa-credit-card"></i> الدفع والفواتير</a>
+                <a href="index.html" class="pa-logout"><i class="fas fa-sign-out-alt"></i> خروج</a>
+            </nav>
+        </aside>
+
+        <main class="pa-main-content">
+            
+            <section id="profile" class="pa-section">
+                <div class="pa-box">
+                    <h3 class="pa-title">الملف الشخصي</h3>
+                    <div class="pa-profile-info">
+                        <div class="info-group">
+                            <label>الاسم بالكامل:</label>
+                            <input type="text" value="هبه عادل " readonly>
+                        </div>
+                        <div class="info-group">
+                            <label>البريد الإلكتروني:</label>
+                            <input type="email" value="heba@example.com">
+                        </div>
+                        <div class="pa-actions">
+                            <button class="pa-btn">تعديل البيانات</button>
+                            <button class="pa-btn outline">تغيير كلمة المرور</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tests" class="pa-section">
+                <div class="pa-box">
+                    <h3 class="pa-title">نتائج التحاليل والتقارير</h3>
+                    <table class="pa-table">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>نوع التحليل</th>
+                                <th>الحالة</th>
+                                <th>النتيجة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2026-04-01</td>
+                                <td>CBC - صورة دم كاملة</td>
+                                <td><span class="st-green">جاهز</span></td>
+                                <td><button class="pa-btn-s"><i class="fas fa-download"></i> PDF</button></td>
+                            </tr>
+                            <tr>
+                                <td>2026-04-10</td>
+                                <td>Vitamin D</td>
+                                <td><span class="st-orange">قيد التنفيذ</span></td>
+                                <td>--</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+          <section id="ai-health" class="pa-section pa-row">
+    
+    <div class="pa-box tasks-card">
+        <h3 class="pa-title"><i class="fas fa-clipboard-list"></i> مهامك اليومية</h3>
+        <div class="todo-list">
+            <div class="todo-item done">
+                <input type="checkbox" checked disabled>
+                <span>شرب 2 لتر ماء</span>
+            </div>
+            <div class="todo-item">
+                <input type="checkbox">
+                <span>تناول فيتامين د (بعد الغداء)</span>
+            </div>
+            <div class="todo-item">
+                <input type="checkbox">
+                <span>مشي لمدة 20 دقيقة</span>
+            </div>
+            <div class="todo-item">
+                <input type="checkbox">
+                <span>قياس ضغط الدم المسائي</span>
+            </div>
+        </div>
+        <button class="add-task-btn">+ إضافة مهمة جديدة</button>
+    </div>
+
+    <div class="pa-box chart-card">
+        <h3 class="pa-title"><i class="fas fa-chart-bar"></i> تطور حالتك الصحية</h3>
+        <canvas id="healthChart"></canvas>
+    </div>
+
+</section>
+
+               <section id="ai-lab-interpreter" class="pa-section">
+    <div class="pa-box uploader-container">
+        <h3 class="pa-title"><i class="fas fa-magic"></i> مفسر التحاليل الذكي (AI)</h3>
+        <p class="pa-subtitle">ارفع صورة التحليل وسيقوم الذكاء الاصطناعي بشرح النتائج لك ببساطة.</p>
+        
+        <div class="upload-area" id="dropZone">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>اسحب ملف التحليل هنا أو اضغط للرفع</p>
+            <input type="file" id="patientFileInput" hidden>
+            <button class="pa-btn" onclick="document.getElementById('patientFileInput').click()">اختر ملف</button>
+        </div>
+
+        <div class="ai-result-display">
+            <div class="ai-alert-box">
+                <h4><i class="fas fa-robot"></i> التفسير المقترح:</h4>
+                <p>بناءً على نتائجك، نلاحظ انخفاضاً طفيفاً في نسبة <strong>الهيموجلوبين (10.5)</strong>، مما قد يشير إلى حالة أنيميا بسيطة. ننصحك بزيارة طبيب باطنة.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="ai-chat-recommendation" class="pa-section pa-row">
+    <div class="pa-box ai-chat-box">
+        <h3 class="pa-title"><i class="fas fa-comment-medical"></i> هل لديك سؤال آخر؟</h3>
+        <div class="chat-display">
+            <p class="bot-msg">أنا هنا لمساعدتك، هل تريد معرفة الأطعمة المناسبة لحالتك؟</p>
+        </div>
+        <div class="mini-search-box">
+            <input type="text" placeholder="اكتب سؤالك هنا (مثلاً: ما هي الأطعمة الغنية بالحديد؟)">
+            <button class="pa-btn-s">اسأل الذكاء الاصطناعي</button>
+        </div>
+    </div>
+
+   <div class="doc-recommendation">
+    <h4><i class="fas fa-user-md"></i> أطباء مرشحون لحالتك:</h4>
+    
+    <div class="suggested-docs-grid">
+        <div class="doc-card-mini">
+            <div class="doc-info-flex">
+                <img src="https://cdn-icons-png.flaticon.com/512/3774/3774299.png" alt="Doctor">
+                <div>
+                    <h5>د. محمد كمال</h5>
+                    <small>استشاري باطنة</small>
+                </div>
+            </div>
+            <button class="pa-btn-s btn-primary-blue">حجز</button>
+        </div>
+
+       
+    
+        <div class="doc-card-mini">
+            <div class="doc-info-flex">
+                <img src="https://cdn-icons-png.flaticon.com/512/3304/3304567.png" alt="Doctor">
+                <div>
+                    <h5>د. منى محمود</h5>
+                    <small>أخصائي تحاليل طبية</small>
+                </div>
+            </div>
+            <button class="pa-btn-s btn-primary-blue">حجز</button>
+        </div>
+
+        <div class="doc-card-mini">
+            <div class="doc-info-flex">
+                <img src="https://cdn-icons-png.flaticon.com/512/921/921059.png" alt="Doctor">
+                <div>
+                    <h5>د. إبراهيم فوزي</h5>
+                    <small>استشاري قلب</small>
+                </div>
+            </div>
+            <button class="pa-btn-s btn-primary-blue">حجز</button>
+        </div>
+    </div>
+</div>
+</section>
+
+         <!--    <section id="appointments" class="pa-section">
+                <div class="pa-box">
+                    <h3 class="pa-title">حجز موعد جديد</h3>
+                    <div class="pa-booking-form">
+                        <input type="text" placeholder="نوع التحليل المطلوب">
+                        <input type="datetime-local">
+                        <button class="pa-btn">تأكيد الحجز</button>
+                    </div>
+                </div>
+            </section> -->
+
+            <section class="pa-section pa-row">
+                <div class="pa-box">
+                    <h3><i class="fas fa-comments"></i> تواصل مع الطبيب</h3>
+                    <textarea placeholder="اكتب استفسارك هنا..."></textarea>
+                    <button class="pa-btn">إرسال</button>
+                </div>
+                <div class="pa-box">
+                    <h3><i class="fas fa-flask"></i> أقرب معامل إليك</h3>
+                    <p>فرع الإسكندرية - سموحة (1.2 كم)</p>
+                    <button class="pa-btn outline">عرض الموقع على الخريطة</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // رسم بياني لمتابعة الصحة
+        const ctx = document.getElementById('healthChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['يناير', 'فبراير', 'مارس', 'أبريل'],
+                datasets: [{
+                    label: 'مستوى الهيموجلوبين',
+                    data: [11, 12, 13.5, 14],
+                    backgroundColor: '#2563eb'
+                }]
+            }
+        });
+
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labora AI 2026 - نظام الاستقبال</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root { --primary: #0091d5; --white: #ffffff; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); margin: 0; direction: rtl; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        /* الشريط العلوي */
+        .top-bar { background: var(--white); padding: 10px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--primary); }
+        .logo-section { display: flex; align-items: center; gap: 15px; font-weight: bold; color: var(--primary); font-size: 1.2rem; }
+        .back-btn { cursor: pointer; color: #666; transition: 0.3s; font-size: 1.4rem; text-decoration: none; }
+        .back-btn:hover { color: #e74c3c; transform: scale(1.1); }
+
+        .add-btn { background: var(--primary); color: white; border: none; padding: 8px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        /* شريط الأيام */
+        .days-container { display: flex; align-items: center; background: #fff; border-bottom: 1px solid #ddd; padding: 5px 15px; }
+        .days-list { display: flex; flex: 1; overflow-x: auto; gap: 10px; }
+        .day-link { min-width: 95px; text-align: center; cursor: pointer; padding: 8px; border-radius: 5px; border: 2px solid transparent; }
+        .day-link.active { background: #f0f9ff; border-bottom: 3px solid var(--primary); color: var(--primary); }
+        .day-link.drag-over { background: #dcfce7; border: 2px dashed var(--primary); }
+
+        .filters-stack { display: flex; flex-direction: column; gap: 5px; padding-right: 15px; border-right: 1px solid #eee; }
+        .filters-stack select, .filters-stack input { padding: 4px; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; width: 140px; }
+
+        .content-section { padding: 15px; flex: 1; margin-bottom: 80px; }
+        .table-wrapper { background: var(--white); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #94a3b8; color: white; padding: 12px; font-size: 13px; }
+        td { padding: 10px; border-bottom: 1px solid #eee; text-align: center; color: #333; }
+
+        /* شريط الإحصائيات السفلي */
+        #statsBar { 
+            position: fixed; bottom: 0; left: 0; width: 100%; 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 50px; 
+            background: white; border-top: 2px solid #eee; z-index: 1001; 
+            box-sizing: border-box;
+        }
+
+        #addModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 13px; font-weight: bold; color: #666; }
+        .form-group input, .form-group select { 
+            padding: 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 12px; 
+            font-size: 14px;
+            outline: none; 
+            transition: border 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #999; }
+
+
+
+        /* مقبض السحب (الأيقونة) */
+.drag-handle { 
+    cursor: grab; 
+    color: #999; 
+    padding: 5px; 
+    display: inline-block;
+}
+.drag-handle:active { cursor: grabbing; }
+
+/* لون اليوم لما تسحبي فوقه */
+.day-link.drag-over { 
+    background: #dcfce7 !important; 
+    border: 2px dashed #27ae60 !important; 
+}
+
+/* شكل السطر اللي بيتم سحبه حالياً */
+.dragging-row { 
+    opacity: 0.3; 
+    background-color: #f0f9ff !important; 
+}
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <input type="text" id="searchInput" onkeyup="searchTable()" placeholder="ابحث بالاسم أو الكود..." style="padding: 7px; border: 1px solid #ddd; border-radius: 5px; width: 200px;">
+            <button class="add-btn" onclick="openAddModal()"><i class="fas fa-plus"></i> إضافة مريض</button>
+        </div>
+        <div class="logo-section">
+            <span>LABORA AI - 2026</span>
+            <a href="doctor.html" class="back-btn" title="خروج">
+                <i class="fas fa-arrow-right-from-bracket"></i>
+            </a>
+        </div>
+    </header>
+
+    <div class="days-container">
+       <div class="days-list" id="daysList">
+    <!-- السبت -->
+    <div class="day-link" 
+         ondragover="allowDrop(event)" 
+         ondragenter="dragEnter(this)" 
+         ondragleave="dragLeave(this)" 
+         ondrop="handleDrop(event, 'السبت')" 
+         onclick="selectDay(this, 'السبت')">
+         <span>02/05/2026</span><br><b>السبت</b>
+    </div>
+
+    <!-- الأحد -->
+    <div class="day-link" 
+         ondragover="allowDrop(event)" 
+         ondragenter="dragEnter(this)" 
+         ondragleave="dragLeave(this)" 
+         ondrop="handleDrop(event, 'الأحد')" 
+         onclick="selectDay(this, 'الأحد')">
+         <span>03/05/2026</span><br><b>الأحد</b>
+    </div>
+
+    <!-- الاثنين -->
+    <div class="day-link active" 
+         ondragover="allowDrop(event)" 
+         ondragenter="dragEnter(this)" 
+         ondragleave="dragLeave(this)" 
+         ondrop="handleDrop(event, 'الاثنين')" 
+         onclick="selectDay(this, 'الاثنين')">
+         <span>04/05/2026</span><br><b>الاثنين</b>
+    </div>
+
+    <!-- الثلاثاء -->
+    <div class="day-link" 
+         ondragover="allowDrop(event)" 
+         ondragenter="dragEnter(this)" 
+         ondragleave="dragLeave(this)" 
+         ondrop="handleDrop(event, 'الثلاثاء')" 
+         onclick="selectDay(this, 'الثلاثاء')">
+         <span>05/05/2026</span><br><b>الثلاثاء</b>
+    </div>
+
+    <!-- الأربعاء -->
+    <div class="day-link" 
+         ondragover="allowDrop(event)" 
+         ondragenter="dragEnter(this)" 
+         ondragleave="dragLeave(this)" 
+         ondrop="handleDrop(event, 'الأربعاء')" 
+         onclick="selectDay(this, 'الأربعاء')">
+         <span>06/05/2026</span><br><b>الأربعاء</b>
+    </div>
+
+    <!-- الخميس -->
+    <div class="day-link" 
+         ondragover="allowDrop(event)" 
+         ondragenter="dragEnter(this)" 
+         ondragleave="dragLeave(this)" 
+         ondrop="handleDrop(event, 'الخميس')" 
+         onclick="selectDay(this, 'الخميس')">
+         <span>07/05/2026</span><br><b>الخميس</b>
+    </div>
+
+    <!-- الجمعة -->
+    <div class="day-link" 
+         ondragover="allowDrop(event)" 
+         ondragenter="dragEnter(this)" 
+         ondragleave="dragLeave(this)" 
+         ondrop="handleDrop(event, 'الجمعة')" 
+         onclick="selectDay(this, 'الجمعة')">
+         <span>08/05/2026</span><br><b>الجمعة</b>
+    </div>
+</div>
+
+        <div class="filters-stack">
+            <input type="date" value="2026-05-04">
+            <select id="filterDoctor">
+                <option>كل الأطباء</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <div class="table-wrapper">
+            <table id="patientsTable">
+                <thead>
+                    <tr>
+                       <th>نقل</th><th>م</th><th>الكود</th><th>الاسم</th><th>الطبيب</th><th>الخدمة</th><th>السعر</th><th>المدفوع</th><th>الباقي</th><th>الحالة</th><th>إجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="mainTable"></tbody>
+            </table>
+            <div id="noDataContainer" style="display: none; padding: 40px; text-align: center;">لا توجد حجز اليوم </div>
+        </div>
+    </div>
+
+    <div id="statsBar">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="totalPrice" style="color: var(--primary); font-size: 26px; font-weight: bold;">0</span>
+            <small style="font-weight: bold; color: #444;">ج.م إجمالي</small>
+        </div>
+        <div style="display: flex; gap: 40px;">
+            <div style="text-align: center;"><b id="waitCount" style="color: orange; font-size: 1.2rem;">0</b><br><small>انتظار</small></div>
+            <div style="text-align: center;"><b id="doneCount" style="color: green; font-size: 1.2rem;">0</b><br><small>مؤكد</small></div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة مريض مطورة -->
+    <div id="addModal">
+        <div style="background: white; width: 650px; border-radius: 20px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); position: relative; font-family: 'Segoe UI', sans-serif; border: 1px solid #eee;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f8f9fa; padding-bottom: 15px; margin-bottom: 25px;">
+                <h3 id="modalTitle" style="margin: 0; color: #333; font-size: 1.4rem;">إضافة مريض جديد</h3>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button onclick="showMedicalHistory()" style="background: #f8f9fa; color: #555; border: 1px solid #ddd; padding: 6px 16px; border-radius: 50px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                        <i class="fas fa-history"></i> Show Medical History
+                    </button>
+                    <i class="fas fa-times" onclick="closeModal()" style="cursor: pointer; color: #bbb; font-size: 22px;"></i>
+                </div>
+            </div>
+
+            <div id="step1">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>الكود (تلقائي)</label>
+                        <input type="text" id="pCodeDisplay" disabled style="background: #f9f9f9; color: #666;">
+                    </div>
+                    <div class="form-group">
+                        <label>الاسم بالكامل</label>
+                        <input type="text" id="pName" placeholder="أدخل اسم المريض">
+                    </div>
+                    <div class="form-group">
+                        <label>الهاتف</label>
+                        <input type="text" id="pPhone" placeholder="01xxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>النوع</label>
+                        <select id="pGender">
+                            <option value="ذكر">ذكر</option>
+                            <option value="أنثى">أنثى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>العمر</label>
+                        <input type="number" id="pAge">
+                    </div>
+                    <div class="form-group">
+                        <label>فصيلة الدم</label>
+                        <select id="pBlood">
+                            <option value="غير معروف">اختر الفصيلة...</option>
+                            <option value="A+">A+</option><option value="A-">A-</option>
+                            <option value="B+">B+</option><option value="B-">B-</option>
+                            <option value="O+">O+</option><option value="O-">O-</option>
+                            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="goToStep2()" style="width: 100%; margin-top: 30px; background: #2c3e50; color: white; padding: 15px; border: none; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 16px;">حفظ والانتقال للحجز</button>
+            </div>
+
+            <div id="step2" style="display: none;">
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 15px; margin-bottom: 25px; border-right: 6px solid #2c3e50;">
+                    <p style="margin: 0 0 8px 0; font-size: 18px;">المريض: <b id="displaySelectedName"></b></p>
+                    <p style="margin: 0; font-size: 18px;">كود المريض: <b id="displaySelectedCode"></b>#</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>الطبيب</label>
+                        <select id="pDoctor" onchange="autoFillService()">
+                            <option value="">اختر الطبيب...</option>
+                            <option value="د. محمد عبدالله">د. محمد عبدالله</option>
+                            <option value="د. سارة أحمد">د. سارة أحمد</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الخدمة</label>
+                        <input type="text" id="pService" readonly style="background: #fdfdfd; font-weight: bold; text-align: center;">
+                    </div>
+                    <div class="form-group">
+                        <label>إجمالي السعر</label>
+                        <input type="number" id="pTotal" value="100" style="text-align: center;">
+                    </div>
+                    <div class="form-group">
+                        <label>المدفوع</label>
+                        <input type="number" id="pPaid" value="0" style="text-align: center;">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button id="mainSaveBtn" onclick="finalSave()" style="flex: 2; background: #27ae60; color: white; padding: 15px; border: none; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 16px;">تأكيد الحجز النهائي</button>
+                    <button onclick="backToStep1()" style="flex: 1; background: #95a5a6; color: white; padding: 15px; border: none; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 16px;">تعديل البيانات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+    <script>
+        const initialData = { 
+            "الاثنين": [
+                { id: 102, name: "أحمد محمد علي", doctor: "د. أحمد مصطفى", service: "كشف", total: 500, paid: 500, phone: "0100000000", gender: "ذكر", age: "30", blood: "A+" }
+            ], "السبت":[], "الأحد":[], "الثلاثاء":[], "الأربعاء":[], "الخميس":[], "الجمعة":[] 
+        };
+
+        let appointments = JSON.parse(localStorage.getItem('laboraData')) || initialData;
+        let lastID = parseInt(localStorage.getItem('lastID')) || 102;
+        
+        let isEditMode = false;
+        let currentEditId = null;
+
+        function renderTable(day) {
+    const tbody = document.getElementById('mainTable');
+    tbody.innerHTML = "";
+    const data = appointments[day] || [];
+
+    if (data.length === 0) {
+        document.getElementById('noDataContainer').style.display = "block";
+        document.getElementById('patientsTable').style.display = "none";
+    } else {
+        document.getElementById('noDataContainer').style.display = "none";
+        document.getElementById('patientsTable').style.display = "table";
+        data.forEach((p, idx) => {
+            const remain = p.total - p.paid;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    <div class="drag-handle" draggable="true" ondragstart="handleDragStart(event, '${day}', ${idx})">
+                        <i class="fas fa-grip-vertical"></i>
+                    </div>
+                </td>
+                <td>${idx + 1}</td>
+                <td style="user-select: text;">#${p.id}</td>
+                <td style="font-weight:bold; user-select: text;">${p.name}</td>
+                <td>${p.doctor}</td>
+                <td>${p.service}</td>
+                <td>${p.total}</td>
+                <td><input type="number" value="${p.paid}" style="width:60px; text-align:center;" onchange="updatePaid('${day}', ${idx}, this.value)"></td>
+                <td>${remain}</td>
+                <td>${remain <= 0 ? 'مؤكد' : 'انتظار'}</td>
+                <td>
+                    <i class="fas fa-edit" style="color:var(--primary); cursor:pointer; margin-left:10px;" onclick="editPatient('${day}', ${idx})"></i>
+                    <i class="fas fa-trash" style="color:red; cursor:pointer;" onclick="deleteP('${day}', ${idx})"></i>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+    updateStats(day); 
+}
+        // ================= الدوال الخاصة بالسحب والإفلات =================
+        function handleDragStart(e, fromDay, index) {
+            const dragData = { fromDay, index };
+            e.dataTransfer.setData("text/plain", JSON.stringify(dragData));
+            const row = e.target.closest('tr');
+            row.classList.add('dragging-row');
+        }
+
+        function allowDrop(e) { e.preventDefault(); }
+        function dragEnter(el) { el.classList.add('drag-over'); }
+        function dragLeave(el) { el.classList.remove('drag-over'); }
+
+        function handleDrop(e, toDay) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const rawData = e.dataTransfer.getData("text/plain");
+            if (!rawData) return;
+            const { fromDay, index } = JSON.parse(rawData);
+            if (fromDay === toDay) return;
+            const patient = appointments[fromDay][index];
+            appointments[fromDay].splice(index, 1);
+            if (!appointments[toDay]) appointments[toDay] = [];
+            appointments[toDay].push(patient);
+            localStorage.setItem('laboraData', JSON.stringify(appointments));
+            renderTable(document.querySelector('.day-link.active b').innerText);
+            alert(`تم نقل المريض ${patient.name} بنجاح إلى يوم ${toDay}`);
+        }
+        // ==========================================================
+
+        function editPatient(day, idx) {
+            const p = appointments[day][idx];
+            isEditMode = true;
+            currentEditId = p.id;
+            document.getElementById('modalTitle').innerText = "تعديل بيانات المريض";
+            document.getElementById('mainSaveBtn').innerText = "حفظ التعديلات";
+            document.getElementById('pCodeDisplay').value = p.id;
+            document.getElementById('pName').value = p.name;
+            document.getElementById('pPhone').value = p.phone || "";
+            document.getElementById('pGender').value = p.gender || "ذكر";
+            document.getElementById('pAge').value = p.age || "";
+            document.getElementById('pBlood').value = p.blood || "غير معروف";
+            document.getElementById('pDoctor').value = p.doctor;
+            document.getElementById('pService').value = p.service;
+            document.getElementById('pTotal').value = p.total;
+            document.getElementById('pPaid').value = p.paid;
+            openModal();
+        }
+
+        function openAddModal() {
+            isEditMode = false;
+            currentEditId = null;
+            document.getElementById('modalTitle').innerText = "إضافة مريض جديد";
+            document.getElementById('mainSaveBtn').innerText = "تأكيد الحجز النهائي";
+            document.getElementById('pName').value = "";
+            document.getElementById('pPhone').value = "";
+            document.getElementById('pAge').value = "";
+            document.getElementById('pDoctor').value = "";
+            document.getElementById('pService').value = "";
+            document.getElementById('pTotal').value = 100;
+            document.getElementById('pPaid').value = 0;
+            document.getElementById('pCodeDisplay').value = lastID + 1;
+            openModal();
+        }
+
+        function openModal() { 
+            document.getElementById('addModal').style.display = 'flex'; 
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+        }
+
+        function closeModal() { document.getElementById('addModal').style.display = 'none'; }
+
+        function goToStep2() {
+            const name = document.getElementById('pName').value;
+            if (!name) return alert("يرجى إدخال اسم المريض");
+            document.getElementById('displaySelectedName').innerText = name;
+            document.getElementById('displaySelectedCode').innerText = document.getElementById('pCodeDisplay').value;
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+        }
+
+        function backToStep1() {
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+        }
+
+        function finalSave() {
+            const day = document.querySelector('.day-link.active b')?.innerText || "اليوم";
+            const patientData = {
+                id: parseInt(document.getElementById('pCodeDisplay').value),
+                name: document.getElementById('pName').value,
+                phone: document.getElementById('pPhone').value,
+                gender: document.getElementById('pGender').value,
+                age: document.getElementById('pAge').value,
+                blood: document.getElementById('pBlood').value,
+                doctor: document.getElementById('pDoctor').value,
+                service: document.getElementById('pService').value,
+                total: parseFloat(document.getElementById('pTotal').value) || 0,
+                paid: parseFloat(document.getElementById('pPaid').value) || 0
+            };
+            if (!patientData.doctor) return alert("يرجى اختيار الطبيب");
+            if (isEditMode) {
+                const index = appointments[day].findIndex(p => p.id === currentEditId);
+                if (index !== -1) appointments[day][index] = patientData;
+            } else {
+                if (!appointments[day]) appointments[day] = [];
+                appointments[day].push(patientData);
+                lastID = patientData.id;
+                localStorage.setItem('lastID', lastID);
+            }
+            localStorage.setItem('laboraData', JSON.stringify(appointments));
+            renderTable(day);
+            closeModal();
+            alert(isEditMode ? "تم تحديث البيانات بنجاح" : "تم إضافة المريض بنجاح");
+        }
+
+        function searchTable() {
+            let filter = document.getElementById("searchInput").value.toLowerCase();
+            let rows = document.getElementById("mainTable").getElementsByTagName("tr");
+            let foundCount = 0;
+            for (let i = 0; i < rows.length; i++) {
+                let codeCol = rows[i].getElementsByTagName("td")[2]; // الكود اصبح في العمود رقم 3
+                let nameCol = rows[i].getElementsByTagName("td")[3]; // الاسم اصبح في العمود رقم 4
+                if (codeCol && nameCol) {
+                    let codeText = codeCol.innerText;
+                    let nameText = nameCol.innerText;
+                    if (codeText.toLowerCase().includes(filter) || nameText.toLowerCase().includes(filter)) {
+                        rows[i].style.display = ""; foundCount++;
+                    } else { rows[i].style.display = "none"; }
+                }
+            }
+            document.getElementById('noDataContainer').style.display = (foundCount === 0) ? "block" : "none";
+        }
+
+        function updatePaid(day, idx, val) {
+            appointments[day][idx].paid = parseFloat(val) || 0;
+            localStorage.setItem('laboraData', JSON.stringify(appointments));
+            renderTable(day);
+        }
+
+        function selectDay(el, day) {
+            document.querySelectorAll('.day-link').forEach(d => d.classList.remove('active'));
+            el.classList.add('active');
+            renderTable(day);
+        }
+
+        function deleteP(day, idx) {
+            if(confirm("هل تريد حذف بيانات هذا المريض؟")) { 
+                appointments[day].splice(idx, 1); 
+                localStorage.setItem('laboraData', JSON.stringify(appointments)); 
+                renderTable(day); 
+            }
+        }
+
+       function updateStats(day) {
+    const data = appointments[day] || [];
+    let totalPaidCalculated = 0;
+    let doneCount = 0;
+
+    data.forEach(p => { 
+        totalPaidCalculated += (parseFloat(p.paid) || 0); // التعديل هنا لجمع المدفوع الفعلي
+        if (p.total - p.paid <= 0) {
+            doneCount++; 
+        }
+    });
+
+    document.getElementById('totalPrice').innerText = totalPaidCalculated; 
+    document.getElementById('doneCount').innerText = doneCount;
+    document.getElementById('waitCount').innerText = data.length - doneCount;
+}
+
+function updatePaid(day, idx, val) {
+    appointments[day][idx].paid = parseFloat(val) || 0;
+    localStorage.setItem('laboraData', JSON.stringify(appointments));
+    renderTable(day); // لإعادة حساب المجموع السفلي فوراً وتحديث الحالة (مؤكد/انتظار)
+}
+
+        // وظيفتها تمنع المتصفح من رفض عملية الإفلات
+function allowDrop(e) {
+    e.preventDefault(); 
+}
+
+// وظيفتها تلون اليوم لما تسحبي المريض فوقه (عشان تعرفي إنتِ واقفة فين)
+function dragEnter(el) {
+    el.classList.add('drag-over');
+}
+
+// وظيفتها تشيل اللون لما تبعدي عن اليوم
+function dragLeave(el) {
+    el.classList.remove('drag-over');
+}
+
+// وظيفتها تنفيذ النقل الفعلي لما تسيبي الماوس
+function handleDrop(e, toDay) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    
+    const rawData = e.dataTransfer.getData("text/plain");
+    if (!rawData) return;
+
+    const { fromDay, index } = JSON.parse(rawData);
+    
+    // لو نقلتيه لنفس اليوم اللي هو فيه أصلاً، متعملش حاجة
+    if (fromDay === toDay) return;
+
+    // 1. هات بيانات المريض
+    const patient = appointments[fromDay][index];
+    
+    // 2. احذفه من اليوم القديم
+    appointments[fromDay].splice(index, 1);
+    
+    // 3. ضيفه في اليوم الجديد
+    if (!appointments[toDay]) appointments[toDay] = [];
+    appointments[toDay].push(patient);
+
+    // 4. احفظ في الذاكرة وحدث الجدول
+    localStorage.setItem('laboraData', JSON.stringify(appointments));
+    
+    // إعادة عرض الجدول لليوم الحالي (عشان المريض يختفي منه لأنه اتنقل)
+    const currentActiveDay = document.querySelector('.day-link.active b').innerText;
+    renderTable(currentActiveDay);
+    
+    alert(`تم نقل ${patient.name} إلى يوم ${toDay}`);
+}
+
+function autoFillService() {
+    // 1. نجيب القيمة اللي اخترتيها من قائمة الأطباء
+    const doctorName = document.getElementById('pDoctor').value;
+    
+    // 2. نحدد مكان الـ input اللي هيظهر فيه التخصص
+    const serviceInput = document.getElementById('pService');
+
+    // 3. نحدد التخصصات لكل دكتور (تقدري تزودي دكاترة هنا براحتك)
+    const doctorSpecialties = {
+        "د. محمد عبدالله": "أسنان",
+        "د. سارة أحمد": "تحاليل طبية",  
+    };
+
+    // 4. نحدث قيمة الـ input بناءً على الاختيار
+    if (doctorSpecialties[doctorName]) {
+        serviceInput.value = doctorSpecialties[doctorName];
+    } else {
+        serviceInput.value = ""; // لو مفيش اختيار يمسح الخانة
+    }
+}
+
+        window.onload = () => renderTable("الاثنين");
+    </script>
+</body>
+</html>
